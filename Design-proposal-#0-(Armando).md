@@ -1,4 +1,3 @@
-# Design proposal #1
 
 Here's one possible proposal. This proposal is more tied to Rails than
 I'd like, but just because (eg) we require every widget to include a
