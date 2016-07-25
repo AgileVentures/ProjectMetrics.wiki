@@ -1,1 +1,19 @@
-Welcome to the project_scope_proof_of_concept wiki!
+Some possible User Stories:
+
+```gherkin
+As an administrator
+So that I can quickly add new project metrics
+I would like to be able to do so with the minimum amount of effort
+
+As a metric designer
+So that I can share my new metric 
+I would like to be able to package my metric into a gem as simply as possible
+
+As a project supervisor
+So that I can quickly review project progress
+I would like a performant view of metrics for a project
+
+As an administrator of another site that has projects 
+So that I can quickly and reliably get stats on all our projects
+I would like to be able to access the project metrics via API
+```
