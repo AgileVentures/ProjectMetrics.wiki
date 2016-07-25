@@ -2,15 +2,19 @@ Rails (or Sinatra or other) app would have Project and Metric models with recipr
 
 Each metric would have a type, so all the different metrics could be stored in a single table.
 
-Each metric would have scalar and image fields and that would allow us to host/cache svg in the app
+Each metric would have scalar and image fields and that would allow us to host/cache svg in the app.
 
-My approach keeps metric gems free from database and view dependencies (with exception of SVG)
+A ProjectMetric gem and multiple metric gems define the process to calculate scores (scalars) and generate images (metric generators).  The ProjectMetric gem takes a list of projects and adorns them with the set of metrics.  The gem can receive any array of objects that respond to the necessary project interface (get github_url, tracker_id, slack_id etc.), and generates metrics using the model specified (assuming it responds to the necessary metric interface - set type, scalar and image).  The project metric gem comes with an example PORO's for Project and Metric allowing these to be experimented with in the absence of any Rails/Sinatra model code.
 
-We would avoid need for separate AR models for different metrics and deploying new metric would require no changes to database ... Not that that is such a big deal - app would still need to restart to incorporate new gem (I think), but I believe writing gems would be simpler ...
+To use with Rails, simply pass in an array of AR Projects and specify that they should be adorned with instances of the AR Metric class.
+
+This approach keeps metric gems free from persistence and view dependencies (with exception of SVG)
+
+Note that we also avoid need for separate AR models for different metrics and deploying new metric would require no changes to database ... Not that that is such a big deal - app would still need to restart to incorporate new gem (I think), but I believe writing gems would be simpler ...
 
 ----
 
-Interestingly I think we could have a project model in the project metric gem; at least if we module scoped it so the namespace didn't interfere with a rails Project < AR model, as long as the two classes had a matching interface in terms of readers for project id data and marching mechanism for setting metrics:
+Project model in the project metric gem would need module scoping so the namespace didn't interfere with a rails Project < AR model, as long as the two classes had a matching interface in terms of readers for project id data and marching mechanism for setting metrics:
 
 ```rb
 project.github_url
@@ -21,7 +25,7 @@ project.metric << github_metric
 project.metric << tracker_metric
 ```
 
-So in the gem we can do 
+So using the gem like so 
 
 ```rb
 ProjectMetric.report [ p1. p2 ]
