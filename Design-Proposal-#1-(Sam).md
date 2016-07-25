@@ -1,0 +1,59 @@
+Rails (or Sinatra or other) app would have Project and Metric models with reciprocal has_many relations
+
+Each metric would have a type, so all the different metrics could be stored in a single table.
+
+Each metric would have scalar and image fields and that would allow us to host/cache svg in the app
+
+My approach keeps metric gems free from database and view dependencies (with exception of SVG)
+
+We would avoid need for separate AR models for different metrics and deploying new metric would require no changes to database ... Not that that is such a big deal - app would still need to restart to incorporate new gem (I think), but I believe writing gems would be simpler ...
+
+----
+
+Interestingly I think we could have a project model in the project metric gem; at least if we module scoped it so the namespace didn't interfere with a rails Project < AR model, as long as the two classes had a matching interface in terms of readers for project id data and marching mechanism for setting metrics:
+
+```rb
+project.github_url
+project.tracker_id
+
+project.metric << code_climate_metric
+project.metric << github_metric
+project.metric << tracker_metric
+```
+
+So in the gem we can do 
+
+```rb
+ProjectMetric.report [ p1. p2 ]
+=> [ p1, p2 ] # now with metrics added
+```
+
+In rails we would do the same but just call save on the updated projects to get metrics persisted to DB. And actually that would be what goes in the rake task, or when any project is updated (Flag to indicate 'refresh' of remote data)
+
+We would need a translation between project metric metric and rails AR metric
+
+We would tell the project gem the class to use to instantiate metrics.  Passing in generic metric model to have values set on them:
+
+```rb
+def assemble_project_metrics
+  projects.each do |p|
+    metrics.each do |m|
+      mm = metric_klass.new
+      get_klass(m).new(p).populate(mm) # set scalar, image and type
+      p.metrics << mm
+    end
+  end
+end
+```
+
+This separates things into metric_generators that retrieve data and the metric models which simply store them
+
+Metric Generators would then define "calculate_scalar" and "generate_image" methods
+
+----
+
+Also thinking about how we can quickly generate nicer interface:
+
+http://stackoverflow.com/questions/18063651/rails-generate-bootstrap-layout-with-bootstrap-sass-instead-of-twitter-bootstrap
+
+https://www.sitepoint.com/twitter-bootstrap-less-and-sass-understanding-your-options-for-rails-3-1/
