@@ -54,6 +54,69 @@ This separates things into metric_generators that retrieve data and the metric m
 
 Metric Generators would then define "calculate_scalar" and "generate_image" methods
 
+the way the code gets used by the rails app is like so (rake task):
+
+
+```rb
+class Project < AR::Base
+   has_many :metric
+   # github_url, tracker_id
+end
+
+class Metric < AR::Base
+  # timestamp, score, image, raw_data, type
+end
+
+p = Project.new
+
+p.metrics 
+=> [<Metric:type:github_project_metric, timestamp:today>, <Metric:type:github_project_metric, yesterday>, 
+<Metric:type:tracker_project_metric, timestamp:today>, <Metric:type:tracker_project_metric, yesterday>,
+<Metric:type:cc_project_metric, timestamp:today>, <Metric:type:cc_project_metric, yesterday>]
+
+p.metric.where(timestamp: today)
+p.metric.where(timestamp: today, type: github)
+p.metric.where(timestamp: today, type: tracker)
+p.metric.where(timestamp: today, type: cc)
+
+ProjectMetric.configure do
+  add_metric :github_project_metric
+  add_metric :code_climate_project_metric
+  add_metric :tracker_project_metric
+end
+
+projects = ProjectMetric.sample(Project.all, Metric)
+
+projects.each { |p| p.save }
+
+```
+
+----
+
+new metric
+
+MetricCalculator
+ - instance methods
+  * calculate_score
+  * generate_image
+
+```rb
+class MetricGithubCalculator
+  def self.calculate_score
+
+  end
+
+  def self.generate_image
+ 
+  end
+
+  # def self.refresh
+     # would re-grab from API, so that the generate_image is not an expensive call 
+     # I'm skeptical of this optimization ...
+  # end
+end
+```
+
 ----
 
 Also thinking about how we can quickly generate nicer interface:
@@ -61,3 +124,60 @@ Also thinking about how we can quickly generate nicer interface:
 http://stackoverflow.com/questions/18063651/rails-generate-bootstrap-layout-with-bootstrap-sass-instead-of-twitter-bootstrap
 
 https://www.sitepoint.com/twitter-bootstrap-less-and-sass-understanding-your-options-for-rails-3-1/
+
+
+---
+
+Michael talks about a pure mixin approach
+
+```rb
+module ProjectMetricGithub
+  
+  # assumes that class we include this in has 
+  # instance setters for score and image
+  # and a project that we can read gtihub_url
+  
+  def generate_score
+    client = Octokit::Client.new(ENV(GITHUB_KEY))
+    # could rely on raw_data instance variable
+    score = client.get_number_prs(project.github_url)
+  end
+
+  def generate_image
+    image = # however we work out our image
+  end
+
+  def get_raw_data
+    @raw_data = get_data
+    # grabs all necessary data
+  end
+
+  # def refresh
+     # would re-grab from API, so that the generate_image is not an expensive call 
+     # I'm skeptical of this optimization ...
+  # end
+end
+
+metric = ProjectMetricGithub.new(project:my_proj)
+
+metric.get_raw_data
+...
+metric.save
+```
+
+then in rails app
+
+```rb
+
+gem 'project_metric_github'
+gem 'project_metric_code_climate'
+
+
+class GithubMetric > AR::Base
+  include ProjectMetricGithubMixin
+end
+
+class CodeClimateMetric > AR::Base
+  include ProjectMetricCodeClimateMixin
+end
+```
