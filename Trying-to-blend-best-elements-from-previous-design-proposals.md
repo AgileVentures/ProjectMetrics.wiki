@@ -116,3 +116,16 @@ class ProjectsController < ApplicationController
 end
 
 ```
+
+# To add a new metric
+
+Add it to the `configure` block.  No other changes needed.
+
+# To remove a metric, and purge any vestiges of it
+
+Remove it from `configure` block, and optionally run these:
+
+```
+MetricConfig.execute("DELETE FROM metric_configs WHERE name='#{metric_name}'")
+MetricSample.execute("DELETE FROM metric_samples WHERE name='#{metric_name}'")
+```
