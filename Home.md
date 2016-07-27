@@ -11,7 +11,7 @@ I would like to be able to package my metric into a gem as simply as possible
 
 As a project supervisor
 So that I can quickly review project progress
-I would like a view of metrics for a project that loads within 7 seconds
+I would like a view of metrics for a project that loads within 7 seconds, and ideally even faster 
 
 As an administrator of another site that has projects 
 So that I can quickly and reliably get stats on all our projects
