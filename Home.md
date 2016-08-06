@@ -5,6 +5,10 @@ As an administrator
 So that I can try new project metrics
 I would like to be able to be able to add metrics with the minimum amount of effort
 
+As an investigator
+So that I can see how projects performed historically on new metrics
+I would like to be able to apply new metrics to historical data on projects
+
 As a metric designer
 So that I can share my new metric 
 I would like to be able to package my metric into a gem as simply as possible
